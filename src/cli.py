@@ -7,12 +7,14 @@ def main():
     parser.add_argument("--mode", choices=["count", "benchmark"], required=True, help="Pilih mode eksekusi")
     parser.add_argument("--source", default="0", help="Index webcam (0) atau path file video")
     parser.add_argument("--max-width", type=int, default=640, help="Lebar maksimal frame (piksel)")
+    parser.add_argument("--format", choices=["csv", "json"], default="csv", help="Format file log")
     args = parser.parse_args()
 
     source = int(args.source) if args.source.isdigit() else args.source
 
     if args.mode == "count":
-        run_counter(source=source, max_width=args.max_width)
+        log_file = f"count_log.{args.format}"
+        run_counter(source=source, max_width=args.max_width, log_file=log_file, log_format=args.format)
     elif args.mode == "benchmark":
         run_benchmark(source=source, max_width=args.max_width)
 

@@ -29,6 +29,27 @@ class ONNXDetector:
         self.input_size = shape[2] if isinstance(shape[2], int) else 640
         self.conf_threshold = conf_threshold
         self.iou_threshold = iou_threshold
+
+        out_shape = self.session.get_outputs()[0].shape
+        self.num_classes = (
+            out_shape[1] - 4
+            if len(out_shape) == 3 and isinstance(out_shape[1], int) and out_shape[1] > 4
+            else None
+        )
+
+        if target_classes is not None:
+            target_classes = list(target_classes)
+            if len(target_classes) == 0:
+                raise ValueError(
+                    "target_classes cannot be empty. Pass None to detect all classes."
+                )
+            if self.num_classes is not None:
+                invalid = [c for c in target_classes if c < 0 or c >= self.num_classes]
+                if invalid:
+                    raise ValueError(
+                        f"Invalid class ID(s) {invalid}. "
+                        f"Expected values in range [0, {self.num_classes - 1}]."
+                    )
         self.target_classes = target_classes
 
     def detect(self, frame):

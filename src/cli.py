@@ -4,6 +4,7 @@ from counter import run_counter
 from benchmark import run_benchmark
 from detector import MOG2Detector, ONNXDetector
 
+
 def main():
     parser = argparse.ArgumentParser(description="Edge Visual Inspection & Counting Toolkit")
     parser.add_argument("--mode", choices=["count", "benchmark"], required=True, help="Execution mode")
@@ -26,7 +27,10 @@ def main():
                 parser.error("--model is required when using --detector onnx")
             if not os.path.isfile(args.model):
                 parser.error(f"Model file not found: {args.model}")
-            detector = ONNXDetector(args.model, target_classes=args.classes)
+            try:
+                detector = ONNXDetector(args.model, target_classes=args.classes)
+            except ValueError as err:
+                parser.error(str(err))
         else:
             detector = MOG2Detector()
 
@@ -36,6 +40,7 @@ def main():
         )
     elif args.mode == "benchmark":
         run_benchmark(source=source, max_width=args.max_width)
+
 
 if __name__ == "__main__":
     main()

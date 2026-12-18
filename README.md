@@ -1,22 +1,16 @@
 # Edge Visual Inspection & Counting Toolkit
 
-Alat bantu ringan berbasis CPU untuk menghitung objek yang melintas garis batas (counting line) secara lokal.
+A lightweight, edge-ready Python toolkit for real-time object counting and benchmarking using either classic background subtraction (`MOG2`) or AI inference (`ONNX`).
 
-## Instalasi
-1. `python -m venv venv`
-2. Aktifkan venv (`venv\Scripts\activate` di Windows)
-3. `pip install -r requirements.txt`
+## Features
+- **Dual Detector Backends:** Switch between lightweight `MOG2` (CPU-friendly) and `ONNX` (YOLOv8-based) detection.
+- **Class Filtering & Validation:** Filter specific COCO/custom class IDs via `--classes` with automatic range validation.
+- **Flexible Counting Line:** Supports `horizontal` and `vertical` counting lines with `csv` or `json` logging.
 
-## Cara Menjalankan
-- **Mode Hitung (Default - Horizontal & CSV):**
-  `python src/cli.py --mode count --source 0`
-- **Mode Hitung (Vertikal & JSON):**
-  `python src/cli.py --mode count --source 0 --orientation vertical --format json`
-- **Mode Benchmark (Custom Resolusi):**
-  `python src/cli.py --mode benchmark --source 0 --max-width 320`
-- **Jalankan Semua Unit Test:**
-  `python -m unittest discover tests`
+## Installation
 
-## Benchmark & Keterbatasan Awal
-- **Performa:** ~26.8 FPS (37.28 ms/frame) pada resolusi lebar maks 640px (CPU).
-- **Failure Mode:** Perubahan cahaya ruangan mendadak memicu deteksi palsu pada `MOG2`.
+1. Clone the repository and install core dependencies:
+   ```bash
+   git clone [https://github.com/05adji/edge-vision-toolkit.git](https://github.com/05adji/edge-vision-toolkit.git)
+   cd edge-vision-toolkit
+   pip install -r requirements.txt

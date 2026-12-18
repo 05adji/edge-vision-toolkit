@@ -1,10 +1,12 @@
 import cv2
 from tracker import CentroidTracker
 from logger import CountLogger
+from detector import MOG2Detector
 
-def run_counter(source=0, max_width=640, log_file="count_log.csv", log_format="csv", orientation="horizontal"):
+def run_counter(source=0, max_width=640, log_file="count_log.csv",
+                log_format="csv", orientation="horizontal", detector=None):
     cap = cv2.VideoCapture(source)
-    bg_sub = cv2.createBackgroundSubtractorMOG2(history=500, varThreshold=50, detectShadows=False)
+    detector = detector or MOG2Detector()
     tracker = CentroidTracker(max_distance=60)
     logger = CountLogger(log_file, fmt=log_format)
 
@@ -21,20 +23,15 @@ def run_counter(source=0, max_width=640, log_file="count_log.csv", log_format="c
             scale = max_width / w
             frame = cv2.resize(frame, (max_width, int(h * scale)))
             h, w = frame.shape[:2]
-        mask = bg_sub.apply(frame)
-        contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
 
+        boxes = detector.detect(frame)
         centroids = []
-        for cnt in contours:
-            if cv2.contourArea(cnt) < 1500:
-                continue
-            x, y, bw, bh = cv2.boundingRect(cnt)
+        for (x, y, bw, bh) in boxes:
             centroids.append((x + bw // 2, y + bh // 2))
             cv2.rectangle(frame, (x, y), (x + bw, y + bh), (0, 255, 0), 2)
 
         objects = tracker.update(centroids)
 
-        # Tentukan posisi dan gambar garis sesuai orientasi
         if orientation == "vertical":
             line_pos = w // 2
             cv2.line(frame, (line_pos, 0), (line_pos, h), (0, 0, 255), 2)
@@ -46,9 +43,7 @@ def run_counter(source=0, max_width=640, log_file="count_log.csv", log_format="c
             cv2.putText(frame, f"ID {obj_id}", (cx - 10, cy - 10),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 0), 2)
 
-            # Pilih sumbu yang dicek: cx untuk vertikal, cy untuk horizontal
             coord = cx if orientation == "vertical" else cy
-
             if abs(coord - line_pos) < 15 and obj_id not in counted_ids:
                 counted_ids.add(obj_id)
                 total_count += 1
